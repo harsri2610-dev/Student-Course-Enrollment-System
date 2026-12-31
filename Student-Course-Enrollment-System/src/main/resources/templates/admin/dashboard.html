@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: adminSidebar(${currentAdmin}, 'dashboard')}"></aside>
+  <div class="sidebar-backdrop"></div>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" data-sidebar-toggle aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1>Admin Dashboard</h1>
+          <p th:text="${currentAdmin.department}">Office of Academic Affairs</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a th:href="@{/admin/courses/new}" class="btn btn-primary btn-sm">+ Add New Course</a>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <section class="welcome-banner">
+        <div>
+          <h2 th:text="'Welcome, ' + ${currentAdmin.fullName}">Welcome, Admin</h2>
+          <p>Overview of student registrations, course capacity utilization, and live enrollment activity.</p>
+        </div>
+        <div class="welcome-actions">
+          <a th:href="@{/admin/courses/new}" class="btn btn-white">+ Create Course</a>
+          <a th:href="@{/admin/enrollments}" class="btn btn-translucent">View Enrollments</a>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Total Students</div>
+            <div class="stat-value" th:text="${totalStudents}">0</div>
+            <div class="stat-hint">Registered student accounts</div>
+          </div>
+          <div class="stat-icon navy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Total Courses</div>
+            <div class="stat-value" th:text="${totalCourses}">0</div>
+            <div class="stat-hint">Active catalog offerings</div>
+          </div>
+          <div class="stat-icon purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Active Enrollments</div>
+            <div class="stat-value" th:text="${activeEnrollments}">0</div>
+            <div class="stat-hint" th:text="${occupancyRate} + '% seat occupancy'">0% occupancy</div>
+          </div>
+          <div class="stat-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Remaining Seats</div>
+            <div class="stat-value" th:text="${availableSeats}">0</div>
+            <div class="stat-hint" th:text="'of ' + ${totalCapacity} + ' total seats'">total seats</div>
+          </div>
+          <div class="stat-icon amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid-dashboard">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Recent Enrollments</h3>
+              <p>Latest student registrations across all courses</p>
+            </div>
+            <a th:href="@{/admin/enrollments}" class="btn btn-secondary btn-sm">View All</a>
+          </div>
+          <div th:if="${#lists.isEmpty(recentEnrollments)}" class="empty-state">
+            <h4>No enrollments yet</h4>
+            <p>Student enrollments will appear here as soon as students register for courses.</p>
+          </div>
+          <div th:unless="${#lists.isEmpty(recentEnrollments)}" class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Course</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="enr : ${recentEnrollments}">
+                  <td>
+                    <a th:href="@{/admin/students/{id}(id=${enr.student.id})}" class="table-primary-text" th:text="${enr.student.fullName}">Name</a>
+                    <span class="table-secondary-text" th:text="${enr.student.studentCode}">Code</span>
+                  </td>
+                  <td>
+                    <a th:href="@{/admin/courses/{id}(id=${enr.course.id})}" class="table-primary-text" th:text="${enr.course.courseCode}">CS201</a>
+                    <span class="table-secondary-text" th:text="${enr.course.courseName}">Course</span>
+                  </td>
+                  <td th:text="${#temporals.format(enr.enrolledAt, 'MMM dd, yyyy')}">Date</td>
+                  <td>
+                    <span th:if="${enr.active}" class="badge badge-success">Enrolled</span>
+                    <span th:unless="${enr.active}" class="badge badge-neutral">Cancelled</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Course Capacity Snapshot</h3>
+              <p>Occupancy across recent courses</p>
+            </div>
+            <a th:href="@{/admin/courses}" class="btn btn-secondary btn-sm">Manage</a>
+          </div>
+          <div class="card-body compact" style="display:grid; gap:14px;">
+            <div th:each="course : ${courses}">
+              <div class="seat-meter-label">
+                <a th:href="@{/admin/courses/{id}(id=${course.id})}" style="color:var(--navy-900);"
+                   th:text="${course.courseCode} + ' · ' + ${course.courseName}">CS201</a>
+                <span th:text="${course.enrolledCount} + '/' + ${course.capacity}">0/30</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill"
+                     th:classappend="${course.full} ? 'danger' : (${course.almostFull} ? 'warning' : '')"
+                     th:style="'width:' + ${course.fillPercentage} + '%'"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

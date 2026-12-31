@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Browse Courses')}"></head>
+<body>
+
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: studentSidebar(${currentStudent}, 'courses')}"></aside>
+  <div class="sidebar-backdrop"></div>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" data-sidebar-toggle aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1>Browse Courses</h1>
+          <p>Search courses, check remaining seats, and enroll instantly</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a th:href="@{/student/enrollments}" class="btn btn-secondary btn-sm">My Enrollments</a>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="filter-bar">
+        <form th:action="@{/student/courses}" method="get" class="filter-form">
+          <div class="form-group">
+            <label class="form-label" for="keyword">Search</label>
+            <input type="text" id="keyword" name="keyword" class="form-control" th:value="${keyword}"
+                   placeholder="Course name, code, or instructor...">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="department">Department</label>
+            <select id="department" name="department" class="form-control">
+              <option value="">All Departments</option>
+              <option th:each="dept : ${departments}" th:value="${dept}" th:text="${dept}"
+                      th:selected="${dept == selectedDepartment}"></option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="credits">Credits</label>
+            <select id="credits" name="credits" class="form-control">
+              <option value="">Any</option>
+              <option th:each="cr : ${#numbers.sequence(1, 6)}" th:value="${cr}" th:text="${cr} + ' Cr'"
+                      th:selected="${selectedCredits == cr}"></option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="availability">Availability</label>
+            <select id="availability" name="availability" class="form-control">
+              <option value="" th:selected="${selectedAvailability == ''}">All</option>
+              <option value="available" th:selected="${selectedAvailability == 'available'}">Open Seats Only</option>
+              <option value="full" th:selected="${selectedAvailability == 'full'}">Full Courses</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-navy">Search</button>
+            <a th:href="@{/student/courses}" class="btn btn-secondary">Reset</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="results-bar">
+        <span>Showing <strong th:text="${#lists.size(courses)}">0</strong> available course(s)</span>
+      </div>
+
+      <div th:if="${#lists.isEmpty(courses)}" class="card">
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <h4>No courses match your filters</h4>
+          <p>Try broadening your keyword or resetting the department and availability filters.</p>
+          <a th:href="@{/student/courses}" class="btn btn-secondary">Show All Courses</a>
+        </div>
+      </div>
+
+      <div th:unless="${#lists.isEmpty(courses)}" class="course-grid">
+        <article class="course-card" th:each="course : ${courses}">
+          <div>
+            <div class="course-card-top">
+              <span class="course-code-pill" th:text="${course.courseCode}">CS201</span>
+              <span th:if="${enrolledMap.containsKey(course.id)}" class="badge badge-purple">Enrolled</span>
+              <span th:if="${!enrolledMap.containsKey(course.id) and course.full}" class="badge badge-danger">Full</span>
+              <span th:if="${!enrolledMap.containsKey(course.id) and !course.full and course.almostFull}"
+                    class="badge badge-warning" th:text="${course.availableSeats} + ' seats left'">2 seats left</span>
+              <span th:if="${!enrolledMap.containsKey(course.id) and !course.full and !course.almostFull}"
+                    class="badge badge-success" th:text="${course.availableSeats} + ' open'">20 open</span>
+            </div>
+
+            <h3><a th:href="@{/student/courses/{id}(id=${course.id})}" th:text="${course.courseName}">Course Name</a></h3>
+            <p class="course-desc" th:text="${course.description}">Description</p>
+
+            <div class="course-meta-list">
+              <div class="course-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span th:text="${course.instructor}">Instructor</span>
+              </div>
+              <div class="course-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg>
+                <span th:text="${course.department} + ' · ' + ${course.credits} + ' Credits'">Department</span>
+              </div>
+              <div class="course-meta-item" th:if="${course.schedule != null}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span th:text="${course.schedule}">Schedule</span>
+              </div>
+            </div>
+
+            <div class="seat-meter">
+              <div class="seat-meter-label">
+                <span th:text="${course.enrolledCount} + ' / ' + ${course.capacity} + ' filled'">0 / 30</span>
+                <span th:text="${course.availableSeats} + ' remaining'">30 remaining</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill"
+                     th:classappend="${course.full} ? 'danger' : (${course.almostFull} ? 'warning' : '')"
+                     th:style="'width:' + ${course.fillPercentage} + '%'"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="course-card-actions">
+            <a th:href="@{/student/courses/{id}(id=${course.id})}" class="btn btn-secondary btn-sm">Details</a>
+            <a th:if="${enrolledMap.containsKey(course.id)}"
+               th:href="@{/student/enrollments/{id}/confirmation(id=${enrolledMap.get(course.id)})}"
+               class="btn btn-purple btn-sm" style="flex:1;">View Receipt</a>
+            <form th:if="${!enrolledMap.containsKey(course.id) and !course.full}"
+                  th:action="@{/student/enroll/{id}(id=${course.id})}" method="post" class="btn-disabled-wrap" data-submit-once="true">
+              <input type="hidden" name="source" value="courses">
+              <button type="submit" class="btn btn-primary btn-sm btn-block">Enroll Now</button>
+            </form>
+            <button th:if="${!enrolledMap.containsKey(course.id) and course.full}"
+                    type="button" class="btn btn-secondary btn-sm" style="flex:1;" disabled>Seats Full</button>
+          </div>
+        </article>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

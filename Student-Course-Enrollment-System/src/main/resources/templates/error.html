@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body class="error-page">
+  <div class="error-card">
+    <div class="error-code" th:text="${statusCode != null ? statusCode : (status != null ? status : 500)}">404</div>
+    <h1 th:text="${errorTitle != null ? errorTitle : 'Page Unavailable'}">Page Unavailable</h1>
+    <p th:text="${errorMessage != null ? errorMessage : 'We could not process your request right now. Please try again or return to the dashboard.'}">
+      We could not process your request.
+    </p>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <a th:href="${backUrl != null ? backUrl : '/'}" class="btn btn-primary"
+         th:text="${backLabel != null ? backLabel : 'Return to Home'}">Return to Home</a>
+      <a th:href="@{/courses}" class="btn btn-secondary">Browse Courses</a>
+    </div>
+  </div>
+</body>
+</html>

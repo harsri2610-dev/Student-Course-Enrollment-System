@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${course.courseName})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: publicHeader('courses')}"></header>
+
+<main class="public-section" style="padding-top:34px;">
+  <div class="breadcrumbs">
+    <a th:href="@{/}">Home</a><span>/</span>
+    <a th:href="@{/courses}">Course Catalog</a><span>/</span>
+    <span th:text="${course.courseCode}">CS201</span>
+  </div>
+
+  <div class="detail-hero">
+    <div style="max-width:740px;">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <span class="badge" style="background:rgba(255,255,255,0.18); color:#FFFFFF;" th:text="${course.courseCode}">CS201</span>
+        <span class="badge" style="background:rgba(255,255,255,0.14); color:#EDE9FE;" th:text="${course.department}">CS</span>
+        <span th:if="${course.full}" class="badge badge-danger">No Seats Left</span>
+        <span th:unless="${course.full}" class="badge badge-success" th:text="${course.availableSeats} + ' Seats Available'">15 Seats</span>
+      </div>
+      <h2 th:text="${course.courseName}">Course Name</h2>
+      <p th:text="'Instructor: ' + ${course.instructor} + (${course.semester != null} ? ' · ' + ${course.semester} : '')">Instructor</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a th:if="${isStudentAuthenticated and isEnrolled}" th:href="@{/student/enrollments}" class="btn btn-white">Already Enrolled</a>
+      <form th:if="${isStudentAuthenticated and !isEnrolled and !course.full}"
+            th:action="@{/student/enroll/{id}(id=${course.id})}" method="post" data-submit-once="true">
+        <input type="hidden" name="source" value="detail">
+        <button type="submit" class="btn btn-white">Enroll in This Course</button>
+      </form>
+      <a th:unless="${isStudentAuthenticated}" th:href="@{/login}" class="btn btn-white">Student Login to Enroll</a>
+    </div>
+  </div>
+
+  <div class="grid-dashboard">
+    <div class="card">
+      <div class="card-header">
+        <h3>Course Overview</h3>
+      </div>
+      <div class="card-body">
+        <p style="margin:0 0 24px; color:var(--text-secondary); line-height:1.75;" th:text="${course.description}">Description</p>
+        <div class="detail-info-grid">
+          <div class="info-tile">
+            <span>Instructor</span>
+            <strong th:text="${course.instructor}">Instructor</strong>
+          </div>
+          <div class="info-tile">
+            <span>Department</span>
+            <strong th:text="${course.department}">Department</strong>
+          </div>
+          <div class="info-tile">
+            <span>Credit Hours</span>
+            <strong th:text="${course.credits} + ' Credits'">4 Credits</strong>
+          </div>
+          <div class="info-tile">
+            <span>Schedule</span>
+            <strong th:text="${course.schedule != null ? course.schedule : 'TBA'}">Mon/Wed</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Enrollment Status</h3>
+      </div>
+      <div class="card-body">
+        <div class="seat-meter" style="margin-bottom:20px;">
+          <div class="seat-meter-label">
+            <span>Seat Occupancy</span>
+            <strong th:text="${course.enrolledCount} + ' / ' + ${course.capacity}">0 / 30</strong>
+          </div>
+          <div class="progress-track" style="height:10px;">
+            <div class="progress-fill"
+                 th:classappend="${course.full} ? 'danger' : (${course.almostFull} ? 'warning' : '')"
+                 th:style="'width:' + ${course.fillPercentage} + '%'"></div>
+          </div>
+        </div>
+        <div class="info-tile mb-16">
+          <span>Available Seats</span>
+          <strong th:text="${course.availableSeats} + ' seat(s) remaining'">10 remaining</strong>
+        </div>
+        <a th:unless="${isStudentAuthenticated}" th:href="@{/register}" class="btn btn-primary btn-block mb-16">Register as Student</a>
+        <a th:href="@{/courses}" class="btn btn-secondary btn-block">&larr; Back to Catalog</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: publicFooter}"></footer>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${student.fullName})}"></head>
+<body>
+
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: adminSidebar(${currentAdmin}, 'students')}"></aside>
+  <div class="sidebar-backdrop"></div>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" data-sidebar-toggle aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1 th:text="${student.fullName}">Student Profile</h1>
+          <p th:text="${student.studentCode} + ' · ' + ${student.department}">STU-2026-0001</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a th:href="@{/admin/students}" class="btn btn-secondary btn-sm">&larr; Back to Students</a>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="grid-profile">
+        <div class="card">
+          <div class="profile-summary">
+            <div class="user-avatar lg" th:text="${student.initials}">ST</div>
+            <h3 th:text="${student.fullName}">Student Name</h3>
+            <span class="email-text" th:text="${student.email}">email</span>
+            <span class="badge badge-purple" th:text="${student.studentCode}">STU-2026-0001</span>
+            <div class="mt-16" style="font-size:0.86rem; color:var(--text-secondary); display:grid; gap:4px;">
+              <div th:text="${student.department}">Department</div>
+              <div th:text="'Year ' + ${student.yearOfStudy} + ' Student'">Year 2</div>
+              <div th:if="${student.phone != null}" th:text="${student.phone}">Phone</div>
+              <div class="text-muted" th:text="'Joined ' + ${#temporals.format(student.createdAt, 'MMM dd, yyyy')}">Joined</div>
+            </div>
+            <div class="profile-stat-strip">
+              <div>
+                <strong th:text="${activeCount}">0</strong>
+                <span>Active Courses</span>
+              </div>
+              <div>
+                <strong th:text="${totalCredits}">0</strong>
+                <span>Credits</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Enrollment History</h3>
+              <p th:text="${#lists.size(enrollments)} + ' record(s) on file'">0 records</p>
+            </div>
+          </div>
+
+          <div th:if="${#lists.isEmpty(enrollments)}" class="empty-state">
+            <h4>No enrollments found</h4>
+            <p>This student has not enrolled in any courses yet.</p>
+          </div>
+
+          <div th:unless="${#lists.isEmpty(enrollments)}" class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Course</th>
+                  <th>Credits</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="enr : ${enrollments}">
+                  <td th:text="${enr.referenceCode}">ENR-00001</td>
+                  <td>
+                    <a th:href="@{/admin/courses/{id}(id=${enr.course.id})}" class="table-primary-text"
+                       th:text="${enr.course.courseCode} + ' – ' + ${enr.course.courseName}">Course</a>
+                    <span class="table-secondary-text" th:text="${enr.course.instructor}">Instructor</span>
+                  </td>
+                  <td th:text="${enr.course.credits}">4</td>
+                  <td th:text="${#temporals.format(enr.enrolledAt, 'MMM dd, yyyy')}">Date</td>
+                  <td>
+                    <span th:if="${enr.active}" class="badge badge-success">Enrolled</span>
+                    <span th:unless="${enr.active}" class="badge badge-neutral">Cancelled</span>
+                  </td>
+                  <td>
+                    <form th:if="${enr.active}" th:action="@{/admin/enrollments/{id}/cancel(id=${enr.id})}" method="post" class="inline-form">
+                      <input type="hidden" name="source" value="student">
+                      <input type="hidden" name="refId" th:value="${student.id}">
+                      <button type="button" class="btn btn-danger-outline btn-sm" data-confirm-trigger
+                              data-confirm-title="Cancel enrollment?"
+                              th:attr="data-confirm-message='Cancel ' + ${student.fullName} + '\'s enrollment in ' + ${enr.course.courseCode} + '?'"
+                              data-confirm-label="Cancel">Cancel</button>
+                    </form>
+                    <span th:unless="${enr.active}" class="text-muted">—</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Enrollments')}"></head>
+<body>
+
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: studentSidebar(${currentStudent}, 'enrollments')}"></aside>
+  <div class="sidebar-backdrop"></div>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" data-sidebar-toggle aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1>My Enrollments</h1>
+          <p th:text="${#lists.size(activeEnrollments)} + ' active course(s) · ' + ${totalCredits} + ' total credits'">Summary</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a th:href="@{/student/courses}" class="btn btn-primary btn-sm">+ Enroll in Course</a>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="card mb-24">
+        <div class="card-header">
+          <div>
+            <h3>Active Course Enrollments</h3>
+            <p>Courses you are currently registered for in Spring 2027</p>
+          </div>
+          <span class="badge badge-purple" th:text="${totalCredits} + ' Total Credits'">0 Credits</span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(activeEnrollments)}" class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <h4>No active enrollments yet</h4>
+          <p>Explore the university course catalog to register for your classes.</p>
+          <a th:href="@{/student/courses}" class="btn btn-primary">Browse Available Courses</a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(activeEnrollments)}" class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Course</th>
+                <th>Instructor</th>
+                <th>Credits</th>
+                <th>Enrolled On</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="enr : ${activeEnrollments}">
+                <td><strong th:text="${enr.referenceCode}">ENR-00001</strong></td>
+                <td>
+                  <span class="course-code-pill" th:text="${enr.course.courseCode}">CS201</span>
+                  <a th:href="@{/student/courses/{id}(id=${enr.course.id})}" class="table-primary-text" style="margin-top:4px;"
+                     th:text="${enr.course.courseName}">Course Name</a>
+                  <span class="table-secondary-text" th:text="${enr.course.schedule != null ? enr.course.schedule : enr.course.department}">Schedule</span>
+                </td>
+                <td th:text="${enr.course.instructor}">Instructor</td>
+                <td th:text="${enr.course.credits}">4</td>
+                <td th:text="${#temporals.format(enr.enrolledAt, 'MMM dd, yyyy')}">Dec 31, 2026</td>
+                <td><span class="badge badge-success">Enrolled</span></td>
+                <td>
+                  <div class="table-actions">
+                    <a th:href="@{/student/enrollments/{id}/confirmation(id=${enr.id})}" class="btn btn-secondary btn-sm">Receipt</a>
+                    <form th:action="@{/student/enrollments/{id}/cancel(id=${enr.id})}" method="post" class="inline-form">
+                      <button type="button" class="btn btn-danger-outline btn-sm" data-confirm-trigger
+                              data-confirm-title="Cancel this enrollment?"
+                              th:attr="data-confirm-message='You are about to cancel your enrollment in ' + ${enr.course.courseCode} + ' – ' + ${enr.course.courseName} + '. Your seat will be made available to other students.'"
+                              data-confirm-label="Yes, Cancel">Cancel</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" th:unless="${#lists.isEmpty(cancelledEnrollments)}">
+        <div class="card-header">
+          <div>
+            <h3>Cancelled Enrollment History</h3>
+            <p>Previously dropped courses — you can re-enroll if seats remain available</p>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Course</th>
+                <th>Cancelled On</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="enr : ${cancelledEnrollments}">
+                <td th:text="${enr.referenceCode}">ENR-00002</td>
+                <td>
+                  <span class="table-primary-text" th:text="${enr.course.courseCode} + ' – ' + ${enr.course.courseName}">Course</span>
+                  <span class="table-secondary-text" th:text="${enr.course.instructor}">Instructor</span>
+                </td>
+                <td th:text="${enr.cancelledAt != null ? #temporals.format(enr.cancelledAt, 'MMM dd, yyyy') : '—'}">—</td>
+                <td><span class="badge badge-neutral">Cancelled</span></td>
+                <td>
+                  <form th:unless="${enr.course.full}" th:action="@{/student/enroll/{id}(id=${enr.course.id})}" method="post" class="inline-form" data-submit-once="true">
+                    <input type="hidden" name="source" value="courses">
+                    <button type="submit" class="btn btn-secondary btn-sm">Re-enroll</button>
+                  </form>
+                  <span th:if="${enr.course.full}" class="badge badge-danger">Course Full</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profile Settings')}"></head>
+<body>
+
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: studentSidebar(${currentStudent}, 'profile')}"></aside>
+  <div class="sidebar-backdrop"></div>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" data-sidebar-toggle aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1>Profile Settings</h1>
+          <p>Update your personal details and account password</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="grid-profile">
+        <div class="card">
+          <div class="profile-summary">
+            <div class="user-avatar lg" th:text="${currentStudent.initials}">ST</div>
+            <h3 th:text="${currentStudent.fullName}">Student Name</h3>
+            <span class="email-text" th:text="${currentStudent.email}">email@uniportal.edu</span>
+            <span class="badge badge-purple" th:text="${currentStudent.studentCode}">STU-2026-0001</span>
+            <div class="mt-16" style="font-size:0.84rem; color:var(--text-secondary);">
+              <div th:text="${currentStudent.department}">Department</div>
+              <div th:text="'Year ' + ${currentStudent.yearOfStudy} + ' Student'">Year 2</div>
+            </div>
+            <div class="profile-stat-strip">
+              <div>
+                <strong th:text="${enrolledCount}">0</strong>
+                <span>Enrolled Courses</span>
+              </div>
+              <div>
+                <strong th:text="${totalCredits}">0</strong>
+                <span>Active Credits</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:22px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Personal Information</h3>
+                <p>Keep your contact and department details up to date</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <form th:action="@{/student/profile}" th:object="${profileForm}" method="post" novalidate>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="fullName">Full Name <span class="req">*</span></label>
+                    <input type="text" id="fullName" th:field="*{fullName}" class="form-control"
+                           th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="emailReadonly">University Email</label>
+                    <input type="email" id="emailReadonly" class="form-control" th:value="${currentStudent.email}" readonly>
+                    <span class="form-hint">Email serves as your login ID and cannot be changed.</span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="department">Department <span class="req">*</span></label>
+                    <select id="department" th:field="*{department}" class="form-control"
+                            th:classappend="${#fields.hasErrors('department')} ? 'is-invalid'" required>
+                      <option th:each="dept : ${departments}" th:value="${dept}" th:text="${dept}"></option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="yearOfStudy">Year of Study <span class="req">*</span></label>
+                    <select id="yearOfStudy" th:field="*{yearOfStudy}" class="form-control">
+                      <option value="1">1st Year</option>
+                      <option value="2">2nd Year</option>
+                      <option value="3">3rd Year</option>
+                      <option value="4">4th Year</option>
+                      <option value="5">5th Year</option>
+                      <option value="6">6th Year</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="phone">Phone Number</label>
+                  <input type="text" id="phone" th:field="*{phone}" class="form-control"
+                         placeholder="+1 (555) 123-4567">
+                  <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Change Password</h3>
+                <p>Use a strong password of at least 8 characters</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <form th:action="@{/student/profile/password}" th:object="${passwordForm}" method="post" novalidate>
+                <div class="form-group">
+                  <label class="form-label" for="currentPassword">Current Password <span class="req">*</span></label>
+                  <div class="password-wrapper">
+                    <input type="password" id="currentPassword" th:field="*{currentPassword}" class="form-control"
+                           th:classappend="${#fields.hasErrors('currentPassword')} ? 'is-invalid'" required>
+                    <button type="button" class="password-toggle" data-toggle-password="currentPassword" aria-label="Show password">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                  <span class="field-error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></span>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="newPassword">New Password <span class="req">*</span></label>
+                    <div class="password-wrapper">
+                      <input type="password" id="newPassword" th:field="*{newPassword}" class="form-control"
+                             th:classappend="${#fields.hasErrors('newPassword')} ? 'is-invalid'" required>
+                      <button type="button" class="password-toggle" data-toggle-password="newPassword" aria-label="Show password">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                    <span class="field-error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="confirmNewPassword">Confirm New Password <span class="req">*</span></label>
+                    <div class="password-wrapper">
+                      <input type="password" id="confirmNewPassword" th:field="*{confirmPassword}" class="form-control"
+                             th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'" required>
+                      <button type="button" class="password-toggle" data-toggle-password="confirmNewPassword" aria-label="Show password">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                    <span id="newPasswordMatch" class="form-hint"></span>
+                    <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-navy">Update Password</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Students')}"></head>
+<body>
+
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: adminSidebar(${currentAdmin}, 'students')}"></aside>
+  <div class="sidebar-backdrop"></div>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" data-sidebar-toggle aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1>Registered Students</h1>
+          <p>View student profiles, departments, and enrollment counts</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="filter-bar">
+        <form th:action="@{/admin/students}" method="get" class="filter-form cols-3">
+          <div class="form-group">
+            <label class="form-label" for="keyword">Search Students</label>
+            <input type="text" id="keyword" name="keyword" class="form-control" th:value="${keyword}"
+                   placeholder="Name, email, or student ID...">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="department">Department</label>
+            <select id="department" name="department" class="form-control">
+              <option value="">All Departments</option>
+              <option th:each="dept : ${departments}" th:value="${dept}" th:text="${dept}"
+                      th:selected="${dept == selectedDepartment}"></option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-navy">Search</button>
+            <a th:href="@{/admin/students}" class="btn btn-secondary">Reset</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Student Directory</h3>
+            <p th:text="${#lists.size(students)} + ' student(s) found'">0 students</p>
+          </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(students)}" class="empty-state">
+          <h4>No matching students</h4>
+          <p>Try adjusting your search query or department filter.</p>
+          <a th:href="@{/admin/students}" class="btn btn-secondary">Reset Filters</a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(students)}" class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Student</th>
+                <th>Department</th>
+                <th>Year</th>
+                <th>Active Courses</th>
+                <th>Registered On</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="student : ${students}">
+                <td><span class="course-code-pill" th:text="${student.studentCode}">STU-2026-0001</span></td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="user-avatar" style="width:34px; height:34px; font-size:0.74rem;" th:text="${student.initials}">ST</div>
+                    <div>
+                      <a th:href="@{/admin/students/{id}(id=${student.id})}" class="table-primary-text" th:text="${student.fullName}">Name</a>
+                      <span class="table-secondary-text" th:text="${student.email}">email</span>
+                    </div>
+                  </div>
+                </td>
+                <td th:text="${student.department}">Department</td>
+                <td th:text="'Year ' + ${student.yearOfStudy}">Year 2</td>
+                <td>
+                  <span class="badge badge-purple"
+                        th:text="${enrollmentCounts.getOrDefault(student.id, 0L)} + ' course(s)'">0 courses</span>
+                </td>
+                <td th:text="${#temporals.format(student.createdAt, 'MMM dd, yyyy')}">Date</td>
+                <td>
+                  <a th:href="@{/admin/students/{id}(id=${student.id})}" class="btn btn-secondary btn-sm">View Profile</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

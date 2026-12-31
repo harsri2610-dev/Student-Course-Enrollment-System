@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Login')}"></head>
+<body>
+
+<div class="auth-page">
+  <section class="auth-brand-panel admin-theme">
+    <div class="auth-brand-top">
+      <a th:href="@{/}" class="brand-link">
+        <div th:replace="~{fragments/layout :: brandMark}"></div>
+        <div class="brand-text">
+          <span class="brand-name">UniEnroll</span>
+          <span class="brand-sub">Administrator Console</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="auth-brand-body">
+      <h1>Academic operations, centralized and secure.</h1>
+      <p>Sign in with your administrator credentials to manage course offerings, monitor seat occupancy, and oversee student enrollments.</p>
+      <ul class="auth-feature-list">
+        <li>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+          Isolated administrator authentication chain
+        </li>
+        <li>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          Full CRUD control over course catalog &amp; capacities
+        </li>
+        <li>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          Real-time student rosters &amp; enrollment reporting
+        </li>
+      </ul>
+    </div>
+
+    <div class="auth-brand-footer">
+      Student portal? <a th:href="@{/login}" style="color:#E9D5FF; font-weight:600;">Go to Student Login &rarr;</a>
+    </div>
+  </section>
+
+  <section class="auth-form-panel">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <span class="badge badge-purple" style="margin-bottom:10px;">Restricted Access</span>
+        <h2>Administrator Sign In</h2>
+        <p>Authorized university staff only. Student accounts cannot sign in here.</p>
+      </div>
+
+      <div th:if="${param.error}" class="alert alert-error" role="alert">
+        <div class="alert-content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>Invalid administrator credentials.</span>
+        </div>
+      </div>
+
+      <div th:if="${param.logout}" class="alert alert-info" role="alert">
+        <div class="alert-content">
+          <span>You have been signed out of the Admin Console.</span>
+        </div>
+      </div>
+
+      <div th:if="${param.denied}" class="alert alert-error" role="alert">
+        <div class="alert-content">
+          <span>Administrator privileges are required to view that page.</span>
+        </div>
+      </div>
+
+      <form th:action="@{/admin/login}" method="post" data-submit-once="true">
+        <div class="form-group">
+          <label class="form-label" for="adminEmail">Administrator Email</label>
+          <input type="email" id="adminEmail" name="email" class="form-control"
+                 placeholder="admin@uniportal.edu" required autofocus autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="adminPassword">Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="adminPassword" name="password" class="form-control"
+                   placeholder="Enter administrator password" required autocomplete="current-password">
+            <button type="button" class="password-toggle" data-toggle-password="adminPassword" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-navy btn-block btn-lg">Sign In to Admin Console</button>
+      </form>
+
+      <div class="demo-credentials">
+        <strong>Default Demo Admin Credentials</strong>
+        Email: <code>admin@uniportal.edu</code><br>
+        Password: <code>Admin@123</code>
+      </div>
+
+      <div class="auth-switch">
+        <a th:href="@{/login}">Switch to Student Login</a><br>
+        <a th:href="@{/}" style="color:var(--text-muted); font-weight:500; display:inline-block; margin-top:8px;">&larr; Back to Home</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Enrollment Confirmation')}"></head>
+<body>
+
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: studentSidebar(${currentStudent}, 'enrollments')}"></aside>
+  <div class="sidebar-backdrop"></div>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" data-sidebar-toggle aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1>Enrollment Confirmation</h1>
+          <p th:text="'Reference ' + ${enrollment.referenceCode}">ENR-00001</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button type="button" onclick="window.print()" class="btn btn-secondary btn-sm">Print Receipt</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="confirmation-card">
+        <div class="confirmation-banner">
+          <div class="confirm-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <h2 th:text="${enrollment.active} ? 'Enrollment Confirmed!' : 'Enrollment Record'">Enrollment Confirmed!</h2>
+          <p th:if="${enrollment.active}">Your seat has been reserved and recorded in the university enrollment ledger.</p>
+          <p th:unless="${enrollment.active}">This enrollment record has been cancelled.</p>
+        </div>
+
+        <div class="receipt-rows">
+          <div class="receipt-row">
+            <span>Reference Number</span>
+            <strong th:text="${enrollment.referenceCode}">ENR-00001</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Status</span>
+            <span th:if="${enrollment.active}" class="badge badge-success">ENROLLED</span>
+            <span th:unless="${enrollment.active}" class="badge badge-neutral">CANCELLED</span>
+          </div>
+          <div class="receipt-row">
+            <span>Student</span>
+            <strong th:text="${enrollment.student.fullName} + ' (' + ${enrollment.student.studentCode} + ')'">Student</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Course</span>
+            <strong th:text="${enrollment.course.courseCode} + ' – ' + ${enrollment.course.courseName}">Course</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Department</span>
+            <strong th:text="${enrollment.course.department}">Department</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Instructor</span>
+            <strong th:text="${enrollment.course.instructor}">Instructor</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Credits</span>
+            <strong th:text="${enrollment.course.credits} + ' Credits'">4 Credits</strong>
+          </div>
+          <div class="receipt-row" th:if="${enrollment.course.schedule != null}">
+            <span>Schedule</span>
+            <strong th:text="${enrollment.course.schedule}">Mon/Wed</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Timestamp</span>
+            <strong th:text="${#temporals.format(enrollment.enrolledAt, 'MMM dd, yyyy · hh:mm a')}">Date</strong>
+          </div>
+        </div>
+
+        <div class="receipt-actions">
+          <a th:href="@{/student/enrollments}" class="btn btn-primary">View My Enrollments</a>
+          <a th:href="@{/student/courses}" class="btn btn-secondary">Browse More Courses</a>
+          <a th:href="@{/student/dashboard}" class="btn btn-ghost">Back to Dashboard</a>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

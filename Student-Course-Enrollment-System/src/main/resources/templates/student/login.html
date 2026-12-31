@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Login')}"></head>
+<body>
+
+<div class="auth-page">
+  <section class="auth-brand-panel">
+    <div class="auth-brand-top">
+      <a th:href="@{/}" class="brand-link">
+        <div th:replace="~{fragments/layout :: brandMark}"></div>
+        <div class="brand-text">
+          <span class="brand-name">UniEnroll</span>
+          <span class="brand-sub">Course Enrollment Portal</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="auth-brand-body">
+      <h1>Your academic journey, organized in one place.</h1>
+      <p>Sign in to explore available university courses, track remaining seats in real time, and manage your semester enrollments effortlessly.</p>
+      <ul class="auth-feature-list">
+        <li>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          Browse &amp; filter courses by department and credits
+        </li>
+        <li>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          Instant enrollment confirmations &amp; seat tracking
+        </li>
+        <li>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          BCrypt encrypted credentials &amp; secure sessions
+        </li>
+      </ul>
+    </div>
+
+    <div class="auth-brand-footer">
+      &copy; 2026 UniEnroll Academic Systems &middot; <a th:href="@{/admin/login}" style="color:#E9D5FF;">Administrator Login &rarr;</a>
+    </div>
+  </section>
+
+  <section class="auth-form-panel">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <h2>Student Sign In</h2>
+        <p>Enter your university email and password to access your dashboard.</p>
+      </div>
+
+      <div th:if="${successMessage}" class="alert alert-success" role="alert">
+        <div class="alert-content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          <span th:text="${successMessage}">Account created!</span>
+        </div>
+      </div>
+
+      <div th:if="${param.error}" class="alert alert-error" role="alert">
+        <div class="alert-content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>Invalid email or password. Please try again.</span>
+        </div>
+      </div>
+
+      <div th:if="${param.logout}" class="alert alert-info" role="alert">
+        <div class="alert-content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>You have been signed out safely.</span>
+        </div>
+      </div>
+
+      <div th:if="${param.denied}" class="alert alert-error" role="alert">
+        <div class="alert-content">
+          <span>Please sign in with a student account to access that page.</span>
+        </div>
+      </div>
+
+      <form th:action="@{/login}" method="post" data-submit-once="true">
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" name="email" class="form-control"
+                 placeholder="you@uniportal.edu" required autofocus autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" name="password" class="form-control"
+                   placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="password-toggle" data-toggle-password="password" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In to Portal</button>
+      </form>
+
+      <div class="demo-credentials">
+        <strong>Demo Student Account</strong>
+        Email: <code>aarav.sharma@uniportal.edu</code><br>
+        Password: <code>Student@123</code>
+      </div>
+
+      <div class="auth-switch">
+        New to UniEnroll? <a th:href="@{/register}">Create a student account</a><br>
+        <a th:href="@{/}" style="color:var(--text-muted); font-weight:500; display:inline-block; margin-top:8px;">&larr; Back to Home</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>
